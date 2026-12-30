@@ -18,8 +18,8 @@ const ic=(k,n=22)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="
 const btn=(a,t,cl='primary',ico='')=>`<button class="${cl}" onclick="${a}">${ico?ic(ico):''}${t}</button>`;
 const round=(a,t,i)=>`<button class="round" title="${t}" aria-label="${t}" onclick="${a}">${ic(i)}</button>`;
 const lumi=(extra='')=>`<img draggable="false" class="lumi ${extra}" alt="LUMI" src="lumi.webp">`;
-const save=(k,v)=>{try{localStorage.setItem('aurora-1-'+k,JSON.stringify(v))}catch{}},get=(k,def)=>{try{return JSON.parse(localStorage.getItem('aurora-1-'+k))??def}catch{return def}};
-let cfg=get('audio',{music:true,fx:true,read:false}),mute=false,started=false,ctx,ambient,state=get('play',{}),room='',tasks=[],cleanup=()=>{},narration='',readId=0;
+const save=(k,v)=>{try{localStorage.setItem('aurora-2-'+k,JSON.stringify(v))}catch{}},get=(k,def)=>{try{return JSON.parse(localStorage.getItem('aurora-2-'+k))??def}catch{return def}};
+let cfg=get('audio',{music:true,fx:true,read:false}),mute=false,started=false,ctx,ambient,state=get('play',fresh()),room='',tasks=[],cleanup=()=>{},narration='',readId=0;
 function record(){save('play',state)}
 function later(fn,ms){tasks.push(setTimeout(fn,ms))}
 function unlock(){
@@ -43,7 +43,7 @@ function wind(sec=0){
 function hush(){readId++;if(window.speechSynthesis) speechSynthesis.cancel();score.volume=.23}
 function say(s,force=false){
  if(!s||(!cfg.read&&!force))return;hush();
- if(!window.speechSynthesis){if(force)notice('Vorlesen ist auf diesem Gerät nicht verfügbar.');return}
+ if(!window.speechSynthesis){if(force&&room!=='cinema')notice('Vorlesen ist auf diesem Gerät nicht verfügbar.');return}
  if(mute&&!force)return;let u=new SpeechSynthesisUtterance(s),id=readId;u.lang='de-DE';u.rate=.94;u.pitch=1.08;let v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(v)u.voice=v;
  score.volume=.07;u.onend=u.onerror=()=>{if(id===readId)score.volume=.23};speechSynthesis.speak(u)
 }
@@ -56,15 +56,13 @@ function full(){(document.fullscreenElement?document.exitFullscreen():document.d
 function toggleSound(){mute=!mute;hush();unlock();toolsBar()}
 function closeBox(){modal.close();hush()}
 modal.oncancel=()=>hush()
-function popup(title,body,read=true){modal.innerHTML=`<div class="between"><h3>${title}</h3>${round('closeBox()','Schließen','close')}</div>${body}`;if(!modal.open)modal.showModal();modal.scrollTop=0;if(read)say(modal.innerText)}
+function popup(title,body,read=true){modal.innerHTML=`<div class="between"><h3>${title}</h3>${round('closeBox()','Schließen','close')}</div>${body}`;if(read)modal.insertAdjacentHTML('beforeend',btn('readPage()','Vorlesen','flat','sound'));if(!modal.open)modal.showModal();modal.scrollTop=0;if(read)say(modal.innerText)}
 function settings(){
- popup('Einstellungen',Object.entries({music:'Musik',fx:'Geräusche',read:'Automatisch vorlesen'}).map(([k,n])=>btn(`toggle('${k}')`,n+'<span>'+(cfg[k]?'An':'Aus')+'</span>','setting')).join('')+`<div class="row">${btn('instructions()','Spielanleitung','second','help')}${btn('readPage()','Vorlesen','second','sound')}${room!=='start'?btn('home()','Startseite','second'):''}</div>`,false)
+ popup('Einstellungen',Object.entries({music:'Musik',fx:'Geräusche',read:'Automatisch vorlesen'}).map(([k,n])=>btn(`toggle('${k}')`,n+'<span>'+(cfg[k]?'An':'Aus')+'</span>','setting')).join('')+`<div class="row">${btn('instructions()','Spielanleitung','second','help')+btn('sheet()','Forschungsblatt','second','book')}${btn('readPage()','Vorlesen','second','sound')}${room!=='start'?btn('home()','Startseite','second'):''}</div>`,false)
 }
 function toggle(k){cfg[k]=!cfg[k];mute=false;hush();unlock();toolsBar();save('audio',cfg);settings();if(k==='read'&&cfg.read)readPage()}
-function instructions(){popup('So spielt ihr zu zweit',`<p>Öffnet auf beiden iPads dieselbe Mission. Legt euer Forschungsblatt bereit oder nutzt die digitale Ansicht im Spiel.</p><p><strong>1.</strong> Hört LUMIs Funkspruch. Ein Kind liest die Hinweise, das andere kreist die Ziffer bei Aufgabe 01 ein. Gebt eure Antwort auf beiden Geräten ein.</p><p><strong>2.</strong> Wechselt euch ab. Verbindet die Rohre im Wasserlabor und fliegt nach Florania. Dort kann jedes Kind selbst forschen.</p><p><strong>3.</strong> Entdeckt zwei Orte. Erfindet anschließend je ein eigenes Bild mit Lebewesen, die hier leben könnten.</p><p class="hint">Diese Probemission umfasst das Wasserlabor und Florania. Die Geräte speichern ihren Fortschritt getrennt.</p>${btn('closeBox()','Verstanden')}`)}
-function sheet(){popup('Forschungsblatt · 01',`<p><strong>Wasserlabor</strong></p><p>Welche Probe passt zum Funkspruch?</p><p>6  ·  Eisblock<br>4  ·  Wasser im See<br>8  ·  Wasserdampf</p><p>Besprecht eure Wahl und kreist die passende Ziffer ein. Im Prototyp braucht ihr nur die erste Aufgabe.</p><a class="second" target="_blank" rel="noopener" href="Forschungsblatt.pdf">${ic('book')}Ganzes Blatt als PDF</a>${btn('closeBox()','Zurück zum Spiel')}`)}
 function page(name,html,read=''){
- cleanup();cleanup=()=>{};tasks.forEach(clearTimeout);tasks=[];closeBox();room=document.body.className=name;stage.innerHTML=html;stage.scrollTop=0;toolsBar();narration=read;if(read)say(read)
+ cleanup();cleanup=()=>{};tasks.forEach(clearTimeout);tasks=[];closeBox();room=document.body.className=name;$('#sky').style.backgroundImage='';stage.innerHTML=html;stage.scrollTop=0;toolsBar();narration=read;if(read)say(read)
 }
 function home(){if(room==='start')return;if(room==='intro'&&!state.at)state.at='map';record();score.pause();started=false;start()}
 function logo(){
@@ -82,19 +80,11 @@ return `<svg class="word" role="img" aria-label="Exoplanet" viewBox="0 0 ${x} 64
 }
 function start(){page('start',`<div class="hero"><h1><span class="kicker">Mission</span>${logo()}</h1><p>Die Botschaft aus der Unendlichkeit</p><div class="row">${btn('launch()',state.at?'Weiterspielen':'Mission starten','primary','play')}${state.at?btn('restart()','Neu starten','second'):''}</div></div>${lumi('buddy')}<div class="foot row">${btn('instructions()','Spielanleitung','flat','help')}<i></i>${btn('sheet()','Forschungsblatt','flat','book')}</div>`)}
 function restart(){popup('Neu starten?',`<p>Der bisherige Fortschritt auf diesem Gerät wird zurückgesetzt.</p><div class="row">${btn('resetGame()','Neu starten')}${btn('closeBox()','Abbrechen','second')}</div>`)}
-function resetGame(){state={};record();launch()}
-function launch(){unlock();beep(180,.7,3);({map:mapRoom,lab:lab,pipe:pipes,reward:reward,world:()=>world(state.place||0),end:finish}[state.at]||intro)()}
+function resetGame(){state=fresh();record();launch()}
 function intro(){
  const msg='AURORA empfängt ein Signal von einem fremden Planeten. Ein Wesen zeichnet sechs Kreise in die Luft. Wir verstehen nur drei Wörter … Wasser … Licht … Antwort. Könnt ihr die Botschaft entschlüsseln?';
  page('intro',`<div class="wrap"><div class="duo">${lumi()}<div class="panel"><div class="over">AURORA · Kommandobrücke</div><h2>Ein fremdes Signal</h2><div class="wave">${Array.from({length:32},(_,i)=>`<i style="animation-delay:-${i*.43}s"></i>`).join('')}</div><p>${msg}</p><div class="row">${btn('mapRoom()','Raumkarte öffnen','primary','map')}${btn('readPage()','Vorlesen','second','sound')}</div></div></div></div>`,msg)
 }
-function mapRoom(){
- state.at='map';record();let names=['Wasserlabor','Energiezentrale','Klimakammer','Biolabor','Observatorium'];
- page('map',`<div class="wrap"><div class="maphead"><h2>Raumkarte</h2><span class="count">${ic('crystal')}${state.won?1:0} / 1</span></div><div class="ship">${names.map((n,i)=>`<button style="left:${[27,73,27,73,50][i]}%;top:${[27,27,73,73,50][i]}%" class="pin ${i?'':'lit'}" onclick="${i?'locked('+i+')':state.won?'reward()':'lab()'}">${ic(i?'lock':state.won?'check':'drop',19)}${n}</button>`).join('')}</div><div class="mapfoot">${lumi()}<p>${state.won?'Euer Kristall ist bereit. Öffnet das Wasserlabor für den Flug.':'Ich bin LUMI. Folgt meinem Signal ins Wasserlabor!'}</p></div></div>`,'Öffnet das Wasserlabor auf der Raumkarte.')
-}
-function locked(i){let a=['','Woher bekommt ein Tier seine Energie?','Welche Temperatur braucht eine Leuchtalge?','Wie helfen breite Füße auf weichem Boden?','Wo könnte die Leuchtalge wachsen?'];popup('Ausblick auf die Vollversion',`<p>${a[i]}</p><p>Dieser Raum gehört zur späteren Mission. In dieser Probemission öffnet ihr mit einem Kristall den Weg nach Florania.</p>${btn('closeBox()','Zur Raumkarte')}`)}
-
-const msg='Sucht die Probe, in der ein kleiner Stein zu Boden sinkt und dabei Wellen an der Oberfläche erzeugt. Wir brauchen flüssiges Wasser.';
 function sample(i){
  let inside=[
  '<path fill="#9adfff" d="M37 33l39-13 30 16-39 14z"/><path fill="#438dc9" d="M37 33l30 17v43L37 74z"/><path fill="#68c7f4" d="M67 50l39-14v42L67 93Z"/><path stroke="#dbffff" fill="none" stroke-width="2" d="M37 33l30 17 39-14M67 50v43m15-43 16-6-2 17"/>',
@@ -102,40 +92,23 @@ function sample(i){
  '<path fill="none" stroke="#bce9fa" stroke-width="6" stroke-linecap="round" d="M42 84C64 60 20 57 42 32M70 86C92 57 46 52 70 21M98 84C120 60 75 57 98 32"/>'
  ][i];return `<svg aria-hidden="true" viewBox="0 0 140 118">${inside}</svg>`
 }
-function lab(){
- state.at='lab';record();beep(400,.35);page('lab',`<div class="wrap"><div class="panel wide"><div class="between"><div><div class="over">Forschungsblatt · 01</div><h2>Wasserlabor</h2></div>${round('mapRoom()','Raumkarte','map')}</div><div class="radio">${lumi()}<p>${msg}</p>${round('say(msg,true)','Funkspruch hören','sound')}</div><p>Besprecht eure Wahl. Kreist die Ziffer auf dem Blatt ein und tippt auf die Probe.</p><div class="samples">${['Eisblock','Wasser im See','Wasserdampf'].map((a,i)=>`<button class="sample" onclick="answer(${i})"><b>${[6,4,8][i]}</b>${sample(i)}${a}</button>`).join('')}</div><div id="reply" aria-live="polite"></div><div class="between">${btn('sheet()','Forschungsblatt','flat','book')}${btn('hint()','LUMIs Tipp','second','help')}</div></div></div>`,msg+' 6. Eisblock. 4. Wasser im See. 8. Wasserdampf.')
-}
 function feedback(s){let p=$('#reply');p.innerHTML='<p class="tip">'+s+'</p>';say(p.innerText);p.scrollIntoView({block:'nearest'})}
-function hint(){
- state.hints=(state.hints||0)+1;record();let i=state.hints,opts=document.querySelectorAll('.sample');if(i>1)opts[0].disabled=true;if(i>2)opts[1].classList.add('show');
- feedback(i===1?'Stellt euch vor, ihr werft einen Kiesel hinein. Wo hört ihr ein Platschen?':i===2?'Auf dem Eis bleibt der Stein liegen. Wo findet er eine Oberfläche, die nachgibt?':'Der Stein taucht in den See ein. Die Wellen breiten sich im Kreis aus. Tippt auf Ziffer 4.')
-}
-function answer(i){
- if(i!==1){
- beep(330,.26,.68);state.errors=(state.errors||0)+1;record();if(state.errors>=2){state.hints=state.errors-1;hint();return}
- feedback(i===0?'Im festen Eis kann der Stein nicht versinken. Welche Probe gibt nach?':'Wasserdampf ist ein Gas. Wo gibt es eine flüssige Oberfläche für die Wellen?');return}
- state.won=true;state.at='pipe';record();win();
- popup('Kristall gefunden!',`<div class="count">${ic('crystal',42)}Wasserlabor · Ziffer 4</div><p>Der Stein sinkt im See. An der Oberfläche bilden sich Wellen. Alles Leben, das wir auf der Erde kennen, braucht flüssiges Wasser.</p><p>Tragt die <strong>4</strong> in das erste Codefeld ein. Jetzt darf das andere Kind die Leitung reparieren.</p>${btn('pipes()','Leitung reparieren','primary','drop')}`)
-}
-let angles,runId,solved;
-function pipes(){
- angles=[1,3,1];solved=false;state.at='pipe';record();
- page('pipe',`<div class="wrap"><div class="panel"><div class="over">Wasserlabor · Minispiel</div><h2>Ein Tropfen für LUMI</h2><p>Dreht die drei Rohre durch Antippen. Das Wasser muss vom Tropfen links bis zum Kristall rechts fließen.</p><div class="pipegrid">${ic('drop',30)}${angles.map((a,i)=>`<button class="slot" aria-label="Rohr ${i+1} drehen" onclick="turn(${i})"><svg style="transform:rotate(${a*90}deg)" viewBox="0 0 110 110"><rect y="33" width="110" height="44" fill="#8bcce7"/><rect y="39" width="110" height="32" fill="#197696"/><path d="M0 49h110" stroke="#48d6ff" stroke-width="6"/><path d="M12 30v50M98 30v50" stroke="#b5ecff" stroke-width="9"/></svg></button>`).join('')}${ic('crystal',30)}</div><p id="timer" aria-live="polite">Ihr habt so viel Zeit, wie ihr braucht.</p><div id="pipeButtons" class="row">${btn('timerStart(this)','20 Sekunden starten','second')}${btn('assist()','LUMI hilft','second','star')}</div></div></div>`,'Dreht alle drei Rohrstücke waagerecht. Ihr habt so viel Zeit, wie ihr braucht.')
- cleanup=()=>clearInterval(runId)
-}
-function timerStart(b){b.remove();let s=20;$('#timer').textContent='20 Sekunden';runId=setInterval(()=>{if(modal.open||document.hidden)return;s--;$('#timer').textContent=s>0?s+' Sekunden':'Die Zeit ist um. Macht in Ruhe weiter oder holt LUMI dazu.';if(!s)clearInterval(runId)},1000)}
-function turn(i){
- if(solved)return;beep(510,.11,.84);angles[i]++;document.querySelectorAll('.slot svg')[i].style.transform='rotate('+angles[i]*90+'deg)';
- if(angles.every(a=>a%2===0)){solved=true;clearInterval(runId);$('#timer').textContent='Die Leitung ist frei!';$('#pipeButtons').innerHTML='';later(()=>{$('.pipegrid').insertAdjacentHTML('beforeend','<i class="drop"></i>');beep(220,1.5,4)},300);later(reward,2100)}
-}
-function assist(){angles.forEach((v,i)=>{if(v%2)later(()=>{if(angles[i]%2)turn(i)},i*350)})}
-function reward(){
- state.at='reward';record();win();let msg='Die Nachricht ist entschlüsselt! Meine Kamera zeigt mir Pflanzen und Wasser, aber keine Tiere. Findet auf Florania zwei Lebensräume. Welche Wesen könnten dort leben?';
- page('reward',`<div class="wrap"><div class="duo">${lumi()}<div class="panel"><div class="over">${ic('crystal')}Kristall aktiviert</div><h2>Signal entschlüsselt</h2><p>${msg}</p><div class="row">${btn('flight()','Nach Florania','primary','play')}${btn('mapRoom()','Raumkarte','second','map')}</div></div></div></div>`,msg)
-}
-function flight(){
- page('landing',`<div class="flight"><div><div class="over">AURORA · Landeanflug</div><h2 id="flight">Florania</h2></div>${btn('world(0)','Anflug überspringen','second')}</div>`);cleanup=wind(5.8);beep(65,4,2.4);later(()=>$('#flight').textContent='Eintritt in die Atmosphäre',1850);later(()=>$('#flight').textContent='Landung am Wasserfall',4500);later(()=>world(0),7000)
-}
 $('#sparkles').innerHTML=Array.from({length:95},()=>{let s=1+Math.random()*2;return `<i class="star" style="top:${Math.random()*100}%;left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-delay:-${Math.random()*4}s"></i>`}).join('')
-start();
+function fresh(){return {done:{},played:{},extras:{},found:{},secret:{},planet:0,place:0,at:'',current:0}}
+function launch(){unlock();beep(180,.7,3);({map:mapRoom,lab:()=>lab(state.current),challenge:()=>challenge(state.current),code:codeRoom,atlas,world:()=>world(state.place),end:finish,cinema:cinema}[state.at]||intro)()}
+function remember(at){state.at=at;record()}
+function scene(src){$('#sky').style.backgroundImage='url('+src+'.webp)'}
+function instructions(){popup('So spielt ihr zu zweit',`<p>Öffnet auf beiden iPads denselben Raum. Ein Kind liest den Funkspruch, das andere kreist die passende Ziffer auf dem Blatt ein. Gebt eure Antwort auf beiden Geräten ein. Wechselt nach jedem Raum.</p><p><strong>Fünf Kristalle.</strong> Löst die Forschungsfragen. Die Minispiele könnt ihr mit oder ohne Zeitlimit spielen. Findet in jedem Raum den goldenen Stern für eine Zusatzfrage.</p><p><strong>Sechs Welten.</strong> Gebt den Code in der Reihenfolge des Blattes ein. Wählt dann einzeln einen Planeten. Entdeckt mindestens zwei Orte auf eurer Welt.</p><p><strong>Ein Bild pro Kind.</strong> Malt auf einem eigenen DIN-A4-Blatt. Beendet die Mission mit LUMIs Abschied, wenn euer Bild fertig ist.</p><p class="hint">Jedes iPad speichert den Spielstand für sich.</p>${btn('closeBox()','Verstanden')}`)}
+function sheet(){
+ popup('Euer Forschungsblatt',`<p>Tragt jede Ziffer im Feld des passenden Raums ein. Die Reihenfolge eurer Besuche ist egal.</p>${rooms.map((r,i)=>`<div class="sheetline"><span>0${i+1} · ${r.name}</span><b>${digit(i)}</b></div>`).join('')}<a class="second" target="_blank" rel="noopener" href="Forschungsblatt.pdf">${ic('book')}Blatt zum Ausdrucken (PDF)</a>${btn('closeBox()','Zurück')}`)
+}
+function mapRoom(){
+ remember('map');let n=count(),message=n===5?(state.unlocked?'Alle sechs Welten sind erreichbar.':'Fünf Kristalle! Gebt jetzt euren Code ein.'):n>=4?'Das Observatorium ist bereit. Folgt dem Signal!':n>=2?'Klima und Biologie sind jetzt offen. Sucht den nächsten Kristall.':'Erforscht zuerst Wasser und Energie. Ihr wählt die Reihenfolge.';
+ page('map',`<div class="wrap"><div class="maphead"><h2>Raumkarte</h2>${btn('sheet()',n+' / 5','count','crystal')}</div><div class="ship">${rooms.map((r,i)=>`<button style="left:${[27,73,27,73,50][i]}%;top:${[27,27,73,73,50][i]}%" class="pin ${state.done[i]?'passed':openRoom(i)?'lit':''}" onclick="enter(${i})">${ic(state.done[i]?'check':openRoom(i)?r.icon:'lock',19)}${r.name}</button>`).join('')}</div><div class="mapfoot">${lumi()}<p>${message}</p>${n===5?btn(state.unlocked?'atlas()':'codeRoom()',state.unlocked?'Zum Planetensystem':'Code eingeben'):''}</div></div>`,message)
+}
+function enter(i){
+ if(!openRoom(i))return popup(rooms[i].name,'<p>Sammelt erst '+(i===4?'vier Kristalle in den anderen Räumen.':'die beiden Kristalle aus Wasserlabor und Energiezentrale.')+'</p>'+btn('closeBox()','Zur Karte'))
+ if(state.done[i])return popup(rooms[i].name,`<div class="over">Kristall · Ziffer ${digit(i)}</div><p>${rooms[i].why}</p><div class="row">${btn('challenge('+i+')','Minispiel')}${btn('lab('+i+')','Rätsel wiederholen','second')}${btn('bonus('+i+')','Zusatzfrage','second','star')}</div>`)
+ lab(i)
+}
 
