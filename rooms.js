@@ -106,7 +106,7 @@ function pressDigit(i){
  if(ok){win();state.unlocked=true;remember('atlas');$('#codeBtns').innerHTML=btn('portal()','Kristalle aktivieren','primary','crystal');document.querySelector('.numbers').hidden=true;say('Richtig! Aktiviert die Kristalle.')}
 }
 function portal(){
- page('portal',`<div class="vortex"></div><div class="wrap"><div class="gems">${rooms.map((r,i)=>'<span style="--i:'+i+'">'+ic('crystal',60)+'</span>').join('')}</div><div class="panel reveal"><div class="radio">${lumi()}<h2>Sechs neue Welten!</h2></div><p>Ich bin LUMI. Endlich versteht ihr mich! Meine Kamera zeigt mir Landschaften und Pflanzen. Wie könnten die Tiere dort aussehen? Schickt mir eure Antwort als Bild!</p>${btn('atlas()','Planeten entdecken','primary','star')}</div></div>`)
+ page('portal',`<div class="vortex"></div><div class="wrap"><div class="gems">${rooms.map((r,i)=>'<span style="--i:'+i+'">'+ic('crystal',60)+'</span>').join('')}</div><div class="panel reveal"><div class="radio">${lumi()}<h2>Sechs neue Welten!</h2></div><p>Ich bin LUMI. Endlich versteht ihr mich! Meine sechs Kreise sind Planeten. Wo könnte es dort Leben geben? Untersucht auf jedem Planeten drei Orte. Nach 18 gelösten Quizfragen sende ich euch die nächste Nachricht.</p>${btn('atlas()','Planeten entdecken','primary','star')}</div></div>`)
  cleanup=wind(3);beep(75,3,8);later(()=>{win();say($('.reveal p').innerText)},2900)
 }
 

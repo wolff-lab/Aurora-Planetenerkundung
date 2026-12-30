@@ -150,3 +150,60 @@ progress{width:100%;height:10px;accent-color:#74ffe8;margin-top:12px}
 #modal:has(#specimen){max-height:94dvh}
 #view{animation:none}
 @media (min-width:701px) and (max-height:810px){.atlas .wrap{gap:12px;padding-bottom:14px}.planet .globe{width:min(17vh,15vw)}.planet{padding:7px 3px 11px}.atlas .mapfoot img{width:46px}.map .ship{width:min(90vw,99vh)}}
+
+.fx{position:absolute;height:auto;pointer-events:none}
+#info{font-size:clamp(13px,1.7vw,17px);max-width:95vw;white-space:normal}
+#info.pin{background:#041a32eb}
+.atlas .mapfoot{width:min(90vw,960px);padding:5px 16px}
+.atlas .mapfoot img{display:block;width:52px}
+.planet em{font-size:.92em;color:#9cf4ff}
+.answers{display:grid;gap:9px}
+.answers button{justify-content:flex-start;text-align:left;background:#0b2947;padding:12px 15px}
+.answers button b{font-size:16px;flex-shrink:0;color:var(--a);border:1px solid #53d9e8a1;border-radius:10px;padding:5px;width:32px;text-align:center}
+.answers button:disabled{opacity:.42;cursor:default}
+.answers button:not(:disabled):hover,.answers button.chosen,.choice:hover{border-color:var(--a);background-color:#134263}
+#advice:empty{display:none}
+#advice{color:#ffe0a6}
+.studio #shade{background:#020c20a1;backdrop-filter:blur(7px)}
+.studio #sparkles{display:none}
+.studio .panel{padding:clamp(18px,2.4vw,36px);gap:14px}
+.studio .brief{width:min(100%,760px)}
+.studio h2{font-size:clamp(1.42rem,3vw,2.25rem)}
+.studio .features{display:grid;gap:12px;border-block:1px solid #70deff3d;padding-block:15px}
+.features>div{display:flex;align-items:flex-start;gap:15px}
+.features b{font-size:.83em;color:#a0bdd7;padding-top:3px;letter-spacing:2px}
+.features p{line-height:1.32}
+.steps,.quartet{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.steps i{height:5px;border-radius:6px;background:#416083}
+.steps .on{background:var(--a)}
+.labkit .radio{min-height:110px}
+.answers i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 2px 3px 6px #ffffff5e,inset -2px -3px 6px #0005;background:var(--a)}
+.answers i.h1{height:20px;border-radius:50%}
+.answers i.h2{clip-path:polygon(0 0,100% 0,50% 100%);border-radius:8px}
+.studio .ideas{width:min(1150px,100%)}
+.quartet{grid-template-columns:repeat(4,1fr);gap:12px}
+.choice{background:radial-gradient(ellipse at 50% 45%,#24627b,#08172e 74%);display:flex;flex-direction:column;border:var(--line);border-radius:20px;padding:10px 0 16px;gap:2px;min-width:0}
+.choice canvas{width:100%;height:auto}
+.composition{width:min(100%,1370px);display:grid;grid-template-columns:1.32fr 1fr;gap:20px;align-items:center;font-size:clamp(15px,1.28vw,18px)}
+.window{width:100%;border-radius:20px;aspect-ratio:1.6;position:relative;background-size:cover;background-position:center;overflow:hidden;touch-action:none;border:var(--line)}
+.window .weather{position:absolute;width:125%;top:0;left:-12.5%;pointer-events:none}
+.pet{position:absolute;translate:-50% -50%;cursor:grab;filter:drop-shadow(0 4px 5px #05162b88)}
+.window button{position:absolute;top:10px;right:10px}
+.enlarged .window{position:fixed;z-index:10;inset:0;margin:auto;width:min(100vw,160dvh);height:min(62.5vw,100dvh);border:0;border-radius:0;box-shadow:0 0 0 100vmax #010818}
+.enlarged header{visibility:hidden}
+.enlarged #stage{overflow:hidden}
+.enlarged .wrap{animation:none}
+.locations{margin:12px auto;justify-content:center;gap:7px}
+.studio .composition .panel{gap:10px;padding:20px}
+.studio .composition .row{gap:8px}
+@media(max-width:980px),(orientation:portrait){
+ .composition{display:flex;flex-direction:column;max-width:740px}
+ .composition>div{width:100%}
+ .composition .panel{width:100%}
+ .quartet{grid-template-columns:1fr 1fr}
+ .choice canvas{max-width:min(28vh,32vw)}
+ .choice{padding:5px 0 9px}
+ .studio .ideas{max-width:720px}
+}
+@media(max-height:700px){.atlas .wrap{gap:6px}.atlas .mapfoot img{width:40px}.planet .globe{width:min(14vh,15vw)}}
+@media(max-width:600px){.planet em{font-size:12px;right:3px;top:4px}.atlas .mapfoot img{width:38px}.studio .row{gap:7px}.studio .panel{gap:10px}.composition .features b{display:none}.composition .tip{font-size:14px}#trips{gap:5px}.labkit .over{font-size:12px}.studio .radio .lumi{width:44px}}
